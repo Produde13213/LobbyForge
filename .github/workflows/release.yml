@@ -1,0 +1,45 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+
+      - name: Collect release assets
+        run: |
+          mkdir -p release-assets
+          cp install.bat release-assets/LobbyForge-Setup.bat
+          cp install.sh release-assets/LobbyForge-Setup.sh
+          cp start.bat release-assets/LobbyForge-Start.bat
+          cp start.sh release-assets/LobbyForge-Start.sh
+          chmod +x release-assets/LobbyForge-Setup.sh release-assets/LobbyForge-Start.sh
+          (cd release-assets && zip -r ../LobbyForge-Setup.zip .)
+
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            release-assets/LobbyForge-Setup.bat
+            release-assets/LobbyForge-Setup.sh
+            release-assets/LobbyForge-Start.bat
+            release-assets/LobbyForge-Start.sh
+            LobbyForge-Setup.zip

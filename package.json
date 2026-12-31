@@ -1,0 +1,35 @@
+{
+  "name": "lobbyforge",
+  "version": "1.0.0",
+  "private": true,
+  "description": "LobbyForge — run and manage game servers on your own hardware.",
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run build:agent && concurrently -k -n api,web -c yellow,cyan \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "tsx watch apps/api/src/index.ts",
+    "dev:web": "npm run dev -w @lobbyforge/web",
+    "build": "npm run build:agent && npm run build:api && npm run build:web",
+    "build:agent": "esbuild apps/agent/src/index.ts --bundle --platform=node --format=esm --target=node22 --outfile=apps/agent/dist/lobbyforge-agent.mjs --banner:js=\"import { createRequire as __lfCreateRequire } from 'node:module'; const require = __lfCreateRequire(import.meta.url);\" --external:bufferutil --external:utf-8-validate",
+    "build:api": "esbuild apps/api/src/index.ts --bundle --platform=node --format=esm --target=node22 --packages=external --outfile=apps/api/dist/index.js",
+    "build:web": "npm run build -w @lobbyforge/web",
+    "start": "node apps/api/dist/index.js",
+    "start:agent": "node apps/agent/dist/lobbyforge-agent.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "check-update": "node scripts/update.mjs --check",
+    "update": "node scripts/update.mjs --apply --restart"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "concurrently": "^9.2.0",
+    "esbuild": "^0.25.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0"
+  }
+}

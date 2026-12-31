@@ -1,0 +1,15 @@
+node_modules/
+dist/
+data/
+*.log
+.env
+.env.local
+apps/agent/data/
+apps/api/data/
+.scratch/
+.runtime/
+release-assets/
+*.tsbuildinfo
+.DS_Store
+Thumbs.db
+*.part
